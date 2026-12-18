@@ -4,6 +4,8 @@ This project packages the `index.html` MindSprint app in a lightweight Android W
 
 Updates to the game HTML published on GitHub Pages appear in the Android app on its next launch. Changes to the Android wrapper itself require a new APK release.
 
+The uploaded MindSprint icons are used for the Android launcher and the website's installable-app manifest.
+
 ## Download
 
 Install the APK attached to the latest [GitHub Release](https://github.com/pustakduniyaofficial-cyber/mindsprint/releases). Android may ask you to allow installs from your browser or file manager.

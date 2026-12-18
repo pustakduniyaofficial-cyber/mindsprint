@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MindSprint</title>
+<meta name="claude:search" content="MindSprint is a brain-training puzzle app with five playable games (Math Rush, Number Sequence, Memory Flash, Odd One Out, Logic Challenge), XP levels with patterned badges, and an interface in English plus Indian languages. It looks like a dark-first mobile game dashboard, similar to Lumosity or Elevate.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#F5F7FC;--bg2:#fff;--card:#fff;--card2:#EEF2FA;--blue:#4169E1;--text:#172033;--text2:#69758A;--muted:#69758A;--border:#E3E8F1;--ok:#0E9F6E;--err:#D93A55;
+--g1:linear-gradient(135deg,#4169E1,#16A6A3);--g2:linear-gradient(135deg,#9B72FF,#4F7CFF);color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1020;--bg2:#111A2E;--card:#17233B;--card2:#1E2D49;--blue:#4F7CFF;--text:#F7F9FF;--text2:#AAB6CC;--muted:#73819C;--border:#293854;--ok:#35D39A;--err:#FF647C;--g1:linear-gradient(135deg,#4F7CFF,#20D9D2);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1020;--bg2:#111A2E;--card:#17233B;--card2:#1E2D49;--blue:#4F7CFF;--text:#F7F9FF;--text2:#AAB6CC;--muted:#73819C;--border:#293854;--ok:#35D39A;--err:#FF647C;--g1:linear-gradient(135deg,#4F7CFF,#20D9D2);color-scheme:dark}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.5 Inter,Manrope,Roboto,system-ui,"Noto Sans","Noto Sans Devanagari",sans-serif}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+main{flex:1;overflow-y:auto;padding:20px 16px 12px}
+h1{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.2}h2{font-size:20px;font-weight:600;margin:22px 0 10px}h3{font-size:16px;font-weight:600}
+.sub{color:var(--text2);font-size:14px}.small{font-size:12.5px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px}
+.row{display:flex;align-items:center;gap:12px}.sp{justify-content:space-between}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hero{background:var(--g1);color:#fff;border-radius:20px;padding:20px}.hero .sub{color:#ffffffd9}
+.btn{min-height:48px;padding:0 20px;border-radius:14px;font-weight:600;background:var(--blue);color:#fff;width:100%}
+.btn.light{background:#fff;color:#0B1020;width:auto}.btn.ghost{background:var(--card2);color:var(--text)}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;background:#ffffff2e;font-size:12.5px}
+.bar{height:8px;border-radius:9px;background:var(--card2);overflow:hidden}.bar i{display:block;height:100%;background:var(--g1)}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--card2);flex:none}
+.game{text-align:left;width:100%;min-height:72px}.stat b{font-size:24px;display:block}
+.badge{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none;text-shadow:0 1px 2px #0006}
+.p0{background:radial-gradient(circle,#fff7 2px,transparent 2.5px) 0 0/10px 10px,var(--g1)}
+.p1{background:repeating-linear-gradient(45deg,#fff5 0 4px,transparent 4px 9px),var(--g1)}
+.p2{background:linear-gradient(#fff5 1px,transparent 1px) 0 0/10px 10px,linear-gradient(90deg,#fff5 1px,transparent 1px) 0 0/10px 10px,var(--g2)}
+.p3{background:conic-gradient(#fff4 25%,transparent 0 50%,#fff4 0 75%,transparent 0) 0 0/14px 14px,var(--g2)}
+.p4{background:repeating-radial-gradient(circle,#fff6 0 3px,transparent 3px 8px),linear-gradient(135deg,#E8962E,#E0623F)}
+nav{display:flex;background:var(--bg2);border-top:1px solid var(--border)}
+nav button{flex:1;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--muted)}
+nav button .e{font-size:20px}nav button[aria-current="page"]{color:var(--blue);font-weight:600}
+.empty{text-align:center;padding:20px 12px;color:var(--text2)}
+.seg{display:flex;gap:8px}.seg button{flex:1;min-height:44px;border-radius:12px;background:var(--card2)}.seg button[aria-pressed="true"]{background:var(--blue);color:#fff;font-weight:600}
+select,input{width:100%;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--border);background:var(--card2)}
+.opt{width:100%;min-height:56px;text-align:left;padding:0 16px;border-radius:14px;background:var(--card);border:2px solid var(--border);font-size:18px;font-weight:600;margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+.opt.ok{border-color:var(--ok)}.opt.bad{border-color:var(--err)}
+.q{font-size:26px;font-weight:700;text-align:center;padding:26px 8px;line-height:1.3}
+.fb{margin-top:12px;border-radius:14px;padding:14px;background:var(--card2)}
+#splash{position:fixed;inset:0;z-index:9;background:#0B1020;color:#F7F9FF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:opacity .4s}
+#splash .logo{width:84px;height:84px;border-radius:24px;background:linear-gradient(135deg,#4F7CFF,#20D9D2);display:grid;place-items:center;font-size:44px;font-weight:700}
+#splash.off{opacity:0;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--card2);border:1px solid var(--border);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;z-index:8}#toast.on{opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes pop{40%{transform:scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes grow{from{width:var(--f,0%)}}
+@keyframes shrink{from{width:100%}to{width:0}}
+@keyframes flick{50%{transform:scale(1.08)}}
+@keyframes fall{from{transform:translate(0,-10vh) rotate(0)}to{transform:translate(var(--x),105vh) rotate(540deg)}}
+@keyframes tabpop{50%{transform:scale(1.25)}}
+@keyframes logo{from{opacity:0;transform:scale(.7)}}
+main.ent>*{animation:rise .35s both}main.ent>*:nth-child(2){animation-delay:.05s}main.ent>*:nth-child(3){animation-delay:.1s}main.ent>*:nth-child(n+4){animation-delay:.15s}
+.bar i{animation:grow .8s cubic-bezier(.2,.8,.2,1)}.bar i.cd{animation:shrink linear forwards;width:100%}
+.q.in,.fb.in{animation:rise .3s both}.opt.in{animation:rise .3s both;animation-delay:calc(var(--i)*70ms)}
+.opt.ok{animation:pop .35s}.opt.bad{animation:shake .3s}
+.btn,.opt,.game,.seg button{transition:transform .12s}.btn:active,.opt:active,.game:active,.seg button:active{transform:scale(.97)}
+.flame{animation:flick 1.8s ease-in-out infinite}
+nav button[aria-current="page"] .e{animation:tabpop .3s}
+#splash .logo{animation:logo .6s cubic-bezier(.2,.9,.3,1.2) both}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:7}.conf i{position:absolute;top:0;width:8px;height:12px;border-radius:2px;animation:fall 1.8s ease-in both}
+@keyframes bump{40%{transform:scale(1.35)}}
+@keyframes fadeo{from{opacity:1}to{opacity:0}}
+@keyframes floatup{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-36px)}}
+.bump{display:inline-block;animation:bump .4s}
+.fl{position:fixed;z-index:8;font-weight:700;font-size:18px;color:var(--ok);pointer-events:none;animation:floatup 1s ease-out forwards}
+body.okfx::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:6;background:radial-gradient(circle at 50% 60%,#35D39A26,transparent 60%);animation:fadeo .7s ease-out forwards}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}.seg{flex-wrap:wrap}.seg button{flex:1 1 30%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.rm *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<div id="splash" role="status"><div class="logo" aria-hidden="true">M</div><h1>MindSprint</h1><p class="sub" id="tag"></p></div>
+<div id="app"><main id="view" tabindex="-1"></main><nav id="nav" aria-label="Main"></nav></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* ===== 1. LANGUAGES. Full UI: en, hi, mr. Others: nav words + greeting + Start; rest falls back to English.
+   Native-speaker review needed before public launch. Bodo, Manipuri, Santali, Kashmiri: English fallback until a native speaker supplies text. ===== */
+var LANGS=[["en","English"],["hi","हिन्दी"],["mr","मराठी"],["as","অসমীয়া"],["bn","বাংলা"],["brx","Bodo (बड़ो)"],["doi","डोगरी"],["gu","ગુજરાતી"],["kn","ಕನ್ನಡ"],["ks","کٲشُر (Kashmiri)"],["kok","कोंकणी"],["mai","मैथिली"],["ml","മലയാളം"],["mni","মৈতৈলোন্ (Manipuri)"],["ne","नेपाली"],["or","ଓଡ଼ିଆ"],["pa","ਪੰਜਾਬੀ"],["sa","संस्कृतम्"],["sat","ᱥᱟᱱᱛᱟᱲᱤ (Santali)"],["sd","सिन्धी"],["ta","தமிழ்"],["te","తెలుగు"],["ur","اردو"]];
+var T={
+en:{tag:"Think. Learn. Improve.",home:"Home",games:"Games",progress:"Progress",challenges:"Challenges",profile:"Profile",hi:"Ready to challenge your mind?",start:"Start",
+ lvl:"Level",xp:"XP",played:"Games played",answered:"Questions answered",acc:"Accuracy",time:"Avg. response time",best:"Best scores",path:"Level path",
+ none:"No games played yet. Your stats will appear after your first game.",pick:"Choose a game",today:"Today’s MindSprint Challenge",est:"About 2 min",
+ dc:"Daily challenge",dcsub:"One official attempt per day. Opens in the next phase.",name:"Display name",theme:"Theme",lang:"Language",dark:"Dark",light:"Light",
+ priv:"Your data stays on this device. No account needed.",reset:"Reset progress",confirm:"Tap again to confirm reset.",resetDone:"Progress reset.",saved:"Saved",
+ back:"Back",diff:["Easy","Medium","Hard"],qn:"Question",next:"Next",finish:"See result",right:"Correct",wrong:"Not quite",score:"Score",replay:"Play again",
+ correctN:"Correct",wrongN:"Incorrect",gain:"XP earned",avgT:"Avg. time",watch:"Memorise the sequence…",open:"Which sequence did you see?",toLvl:"to next level",
+ g:["Math Rush","Number Sequence","Memory Flash","Odd One Out","Logic Challenge","Word Scramble","Shape Pattern","Word Link"],
+ gc:["Numerical reasoning","Pattern recognition","Working-memory practice","Observation and classification","Logical reasoning","Vocabulary (English)","Visual pattern recognition","Verbal reasoning"],
+ ins:["Solve each calculation. No time limit. Speed and accuracy are tracked separately.","Find the missing number. The pattern is explained after each answer.","A number sequence flashes briefly. Pick the one you saw.","Pick the number that does not belong with the other three.","Read the clues, then work out the answer using logic.","Unscramble the letters and pick the word they spell.","Find the shape that comes next in the repeating pattern.","Work out how the first pair is linked, then apply it to the second."],
+ tiers:["Spark","Thinker","Solver","Strategist","Master"],
+ rec:"Recommended",pbIs:"your best",newBest:"New personal best!",up:"Strong run. Difficulty is now",down:"No worries. Let’s ease back to",share:"Share this challenge",
+ dailyT:"Daily puzzle · one official attempt",dailyDone:"Daily puzzle complete. A new one arrives tomorrow.",used:"Today’s attempt is used. A new puzzle arrives tomorrow.",
+ strk:"day streak",rest:"One rest day never breaks your streak.",nextRw:"Next reward",rewards:"Streak rewards",codeL:"Enter a friend’s challenge code",play:"Play challenge",bad:"That code is not valid.",
+ friendC:"Friend’s score to beat",record:"Friend record (wins–losses)",fnote:"Friendly mode: codes work on trust. Global leaderboards need a server to prevent cheating.",
+ winT:"You win this round!",lossT:"Your friend wins this round. Try again!",tieT:"It’s a tie!",codeIs:"Your challenge code",copied:"Copied",oddQ:"Which one does not belong?",
+ lbT:"Rankings",lbG:"Global",lbI:"India",lbR:"My region",lbLoad:"Loading rankings…",lbOff:"Shared rankings are not available on this view. You need to be signed in to Claude with access to this page.",
+ lbPriv:"Rankings only include players who joined, so they show this page’s players, not everyone in the world. Joining shares your display name, country, region and XP with them. Scores are self-reported, so treat them as friendly.",
+ lbJoin:"Join rankings",lbLeave:"Leave rankings",lbErr:"Could not save your rank. Posting needs Contributor access to this page.",lbNone:"No ranked players yet. Be the first.",you:"you",of:"of",cty:"Country",reg:"State / region",india:"India",other:"Other",
+ fx:"Feedback and motion",sound:"Sound",haptics:"Haptics",calm:"Reduce motion",adsT:"Sponsored links",adLbl:"Sponsored",adTitle:"Support MindSprint",adSub:"Optional. Opens a partner page in a new tab. Never shown during a game, and it gives no rewards.",adBtn:"Visit sponsor",
+ adPriv:"Sponsored links open third-party sites that may use cookies. MindSprint does not share your name or scores with them.",music:"Music",inRow:"in a row",try:"Good try!",praise:["Nice!","Sharp!","Exactly!","Well spotted!","Great thinking!"]},
+hi:{tag:"सोचो। सीखो। सुधरो।",home:"होम",games:"गेम्स",progress:"प्रगति",challenges:"चैलेंज",profile:"प्रोफ़ाइल",hi:"अपने दिमाग को चुनौती देने के लिए तैयार?",start:"शुरू करें",
+ lvl:"लेवल",played:"खेले गए गेम",answered:"हल किए सवाल",acc:"सटीकता",time:"औसत उत्तर समय",best:"सर्वश्रेष्ठ स्कोर",path:"लेवल पथ",
+ none:"अभी कोई गेम नहीं खेला। पहले गेम के बाद आँकड़े दिखेंगे।",pick:"गेम चुनें",today:"आज की MindSprint चुनौती",est:"लगभग 2 मिनट",
+ name:"प्रदर्शित नाम",theme:"थीम",lang:"भाषा",dark:"डार्क",light:"लाइट",priv:"आपका डेटा इसी डिवाइस पर रहता है। अकाउंट ज़रूरी नहीं।",reset:"प्रगति रीसेट करें",
+ confirm:"पुष्टि के लिए फिर से टैप करें।",resetDone:"प्रगति रीसेट हो गई।",saved:"सेव हो गया",back:"वापस",diff:["आसान","मध्यम","कठिन"],qn:"सवाल",next:"आगे",finish:"नतीजा देखें",
+ right:"सही",wrong:"थोड़ा चूके",score:"स्कोर",replay:"फिर खेलें",correctN:"सही",wrongN:"गलत",gain:"मिला XP",avgT:"औसत समय",watch:"क्रम याद करें…",open:"आपने कौन सा क्रम देखा?",toLvl:"अगले लेवल तक",
+ g:["मैथ रश","संख्या क्रम","मेमोरी फ़्लैश","अलग कौन","लॉजिक चैलेंज"],gc:["संख्यात्मक तर्क","पैटर्न पहचान","कार्यशील स्मृति अभ्यास","अवलोकन और वर्गीकरण","तार्किक तर्क"]},
+mr:{tag:"विचार करा. शिका. सुधारा.",home:"होम",games:"गेम्स",progress:"प्रगती",challenges:"चॅलेंज",profile:"प्रोफाइल",hi:"तुमच्या मेंदूला आव्हान देण्यासाठी तयार?",start:"सुरू करा",
+ lvl:"लेव्हल",played:"खेळलेले गेम",answered:"सोडवलेले प्रश्न",acc:"अचूकता",time:"सरासरी उत्तर वेळ",best:"सर्वोत्तम स्कोअर",path:"लेव्हल मार्ग",
+ none:"अजून एकही गेम खेळलेला नाही. पहिल्या गेमनंतर आकडेवारी दिसेल.",pick:"गेम निवडा",today:"आजचे MindSprint आव्हान",est:"सुमारे 2 मिनिटे",
+ name:"दाखवायचे नाव",theme:"थीम",lang:"भाषा",dark:"डार्क",light:"लाइट",priv:"तुमचा डेटा याच डिव्हाइसवर राहतो. अकाउंट लागत नाही.",reset:"प्रगती रीसेट करा",
+ confirm:"खात्रीसाठी पुन्हा टॅप करा.",resetDone:"प्रगती रीसेट झाली.",saved:"सेव्ह झाले",back:"मागे",diff:["सोपे","मध्यम","कठीण"],qn:"प्रश्न",next:"पुढे",finish:"निकाल पाहा",
+ right:"बरोबर",wrong:"थोडे चुकले",score:"स्कोअर",replay:"पुन्हा खेळा",correctN:"बरोबर",wrongN:"चूक",gain:"मिळालेले XP",avgT:"सरासरी वेळ",watch:"क्रम लक्षात ठेवा…",open:"तुम्ही कोणता क्रम पाहिला?",toLvl:"पुढच्या लेव्हलपर्यंत",
+ g:["मॅथ रश","संख्या क्रम","मेमरी फ्लॅश","वेगळा कोणता","लॉजिक चॅलेंज"],gc:["संख्यात्मक तर्क","नमुना ओळख","कार्यरत स्मृती सराव","निरीक्षण आणि वर्गीकरण","तार्किक तर्क"]},
+as:{home:"ঘৰ",games:"খেল",progress:"অগ্ৰগতি",challenges:"প্ৰত্যাহ্বান",profile:"প্ৰফাইল",hi:"আপোনাৰ মগজুক প্ৰত্যাহ্বান জনাবলৈ সাজু নে?",start:"আৰম্ভ কৰক"},
+bn:{home:"হোম",games:"গেম",progress:"অগ্রগতি",challenges:"চ্যালেঞ্জ",profile:"প্রোফাইল",hi:"আপনার মস্তিষ্ককে চ্যালেঞ্জ করতে প্রস্তুত?",start:"শুরু করুন"},
+gu:{home:"હોમ",games:"રમતો",progress:"પ્રગતિ",challenges:"ચેલેન્જ",profile:"પ્રોફાઇલ",hi:"તમારા મગજને પડકારવા તૈયાર છો?",start:"શરૂ કરો"},
+kn:{home:"ಮುಖಪುಟ",games:"ಆಟಗಳು",progress:"ಪ್ರಗತಿ",challenges:"ಸವಾಲುಗಳು",profile:"ಪ್ರೊಫೈಲ್",hi:"ನಿಮ್ಮ ಮೆದುಳಿಗೆ ಸವಾಲು ಹಾಕಲು ಸಿದ್ಧರೇ?",start:"ಪ್ರಾರಂಭಿಸಿ"},
+ml:{home:"ഹോം",games:"ഗെയിമുകൾ",progress:"പുരോഗതി",challenges:"വെല്ലുവിളികൾ",profile:"പ്രൊഫൈൽ",hi:"നിങ്ങളുടെ തലച്ചോറിനെ വെല്ലുവിളിക്കാൻ തയ്യാറാണോ?",start:"ആരംഭിക്കുക"},
+ta:{home:"முகப்பு",games:"விளையாட்டுகள்",progress:"முன்னேற்றம்",challenges:"சவால்கள்",profile:"சுயவிவரம்",hi:"உங்கள் மூளைக்கு சவால் விட தயாரா?",start:"தொடங்கு"},
+te:{home:"హోమ్",games:"ఆటలు",progress:"పురోగతి",challenges:"సవాళ్లు",profile:"ప్రొఫైల్",hi:"మీ మెదడుకు సవాల్ విసిరేందుకు సిద్ధమా?",start:"ప్రారంభించండి"},
+or:{home:"ହୋମ",games:"ଖେଳ",progress:"ଅଗ୍ରଗତି",challenges:"ଚ୍ୟାଲେଞ୍ଜ",profile:"ପ୍ରୋଫାଇଲ୍",hi:"ଆପଣଙ୍କ ମସ୍ତିଷ୍କକୁ ଚ୍ୟାଲେଞ୍ଜ ଦେବାକୁ ପ୍ରସ୍ତୁତ?",start:"ଆରମ୍ଭ କରନ୍ତୁ"},
+pa:{home:"ਹੋਮ",games:"ਖੇਡਾਂ",progress:"ਤਰੱਕੀ",challenges:"ਚੁਣੌਤੀਆਂ",profile:"ਪ੍ਰੋਫਾਈਲ",hi:"ਆਪਣੇ ਦਿਮਾਗ਼ ਨੂੰ ਚੁਣੌਤੀ ਦੇਣ ਲਈ ਤਿਆਰ?",start:"ਸ਼ੁਰੂ ਕਰੋ"},
+ur:{home:"ہوم",games:"کھیل",progress:"پیش رفت",challenges:"چیلنجز",profile:"پروفائل",hi:"اپنے دماغ کو چیلنج کرنے کے لیے تیار ہیں؟",start:"شروع کریں"},
+ne:{home:"गृहपृष्ठ",games:"खेलहरू",progress:"प्रगति",challenges:"चुनौतीहरू",profile:"प्रोफाइल",hi:"आफ्नो दिमागलाई चुनौती दिन तयार हुनुहुन्छ?",start:"सुरु गर्नुहोस्"},
+kok:{home:"घर",games:"खेळ",progress:"प्रगती",challenges:"आव्हानां",profile:"प्रोफायल",hi:"तुमच्या मेंदूक आव्हान दिवपाक तयार?",start:"सुरू करात"},
+mai:{home:"होम",games:"खेल",progress:"प्रगति",challenges:"चुनौती",profile:"प्रोफाइल",hi:"अपन दिमाग केँ चुनौती देबाक लेल तैयार?",start:"शुरू करू"},
+doi:{home:"घर",games:"खेढां",progress:"तरक्की",challenges:"चुनौतियां",profile:"प्रोफाइल",hi:"अपने दिमाग गी चुनौती देने आस्तै तैयार?",start:"शुरू करो"},
+sd:{home:"घर",games:"रांदियूं",progress:"तरक़ी",challenges:"चैलेंज",profile:"प्रोफाइल",hi:"पंहिंजे दिमाग खे चैलेंज डियण लाइ तैयार?",start:"शुरू करयो"},
+sa:{home:"गृहम्",games:"क्रीडाः",progress:"प्रगतिः",challenges:"आह्वानानि",profile:"प्रोफाइल्",hi:"स्वमस्तिष्कं चुनौतीं दातुं सज्जः?",start:"आरभताम्"}
+};
+["hi","mr"].forEach(function(l){T[l].g=T[l].g.concat(T.en.g.slice(5));T[l].gc=T[l].gc.concat(T.en.gc.slice(5))});
+function t(k){var l=T[S.lang];return(l&&l[k]!==undefined)?l[k]:T.en[k]}
+
+/* ===== ADS CONFIG: paste your Adsterra Smartlink (https://...) between the quotes. Empty = no ad UI is shown at all. ===== */
+var AD={url:"https://asiafilm.org/4/4bdaf64446c006a9b159c9cf802762d2"};
+/* ===== 2. STORAGE ===== */
+var D={lang:"en",theme:"dark",name:"Player",xp:0,played:0,answered:0,correct:0,ms:0,best:{},tab:"home",ad:{},sk:{n:0,best:0,last:-1,claimed:[]},daily:{dn:-1,done:false,right:0},vs:{w:0,l:0},lb:{on:false,c:"IN",r:""},snd:true,mus:false,hap:true,rm:false,ads:true};
+var S=load();
+function load(){try{var r=localStorage.getItem("ms_state");return Object.assign({},D,r?JSON.parse(r):{})}catch(e){return Object.assign({},D)}}
+function save(){try{localStorage.setItem("ms_state",JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var tt;function toast(m){var e=document.getElementById("toast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on")},2400)}
+
+/* ===== 3. LEVELS. Pattern: XP for level n = 25*n*(n-1) (50, 150, 300, 500...). New badge pattern every 3 levels. ===== */
+function need(n){return 25*n*(n-1)}
+function lvOf(xp){var n=1;while(need(n+1)<=xp)n++;return n}
+function tier(n){return Math.min(4,Math.floor((n-1)/3))}
+function badge(n){return '<span class="badge p'+tier(n)+'" aria-hidden="true">'+n+'</span>'}
+function tname(n){return t("tiers")[tier(n)]}
+
+/* ===== 4. QUESTION GENERATORS (answers are computed, so always correct) ===== */
+var R=Math.random;function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;var x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+function rnd(a,b){return a+Math.floor(R()*(b-a+1))}
+function shuf(a){for(var i=a.length-1;i>0;i--){var j=rnd(0,i),x=a[i];a[i]=a[j];a[j]=x}return a}
+function mk(q,ans,wr,why,show){var o=shuf([ans].concat(wr)).map(String);return{q:q,o:o,a:o.indexOf(String(ans)),why:why,show:show}}
+function near(ans,n){var s={},o=[],g=0;while(o.length<n&&g++<300){var w=ans+rnd(-10,10);if(w!==ans&&w>=0&&!s[w]){s[w]=1;o.push(w)}}return o}
+function prime(n){if(n<2)return false;for(var i=2;i*i<=n;i++)if(n%i==0)return false;return true}
+var GEN=[
+function(d){var a,b,r,op=rnd(0,d==0?1:3);
+ if(d==2&&rnd(0,1)){a=rnd(2,9);b=rnd(2,9);var c=rnd(2,9);r=a+b*c;return mk(a+" + "+b+" × "+c+" = ?",r,near(r,3),"Multiplication comes first: "+b+" × "+c+" = "+b*c+", then "+a+" + "+b*c+" = "+r+".")}
+ var hi=[20,99,999][d];
+ if(op==0){a=rnd(2,hi);b=rnd(2,hi);r=a+b;return mk(a+" + "+b+" = ?",r,near(r,3),a+" + "+b+" = "+r+".")}
+ if(op==1){a=rnd(2,hi);b=rnd(2,a);r=a-b;return mk(a+" − "+b+" = ?",r,near(r,3),a+" − "+b+" = "+r+".")}
+ if(op==2){a=rnd(2,[9,12,25][d]);b=rnd(2,[9,12,15][d]);r=a*b;return mk(a+" × "+b+" = ?",r,near(r,3),a+" × "+b+" = "+r+". Think of "+a+" groups of "+b+".")}
+ b=rnd(2,[9,12,15][d]);r=rnd(2,[9,12,40][d]);a=b*r;return mk(a+" ÷ "+b+" = ?",r,near(r,3),a+" ÷ "+b+" = "+r+", because "+b+" × "+r+" = "+a+".")},
+function(d){var k=rnd(0,d==0?0:d==1?1:2),s,st,L=[],why;
+ if(k==0){s=rnd(1,20);st=rnd(2,9);for(var i=0;i<6;i++)L.push(s+st*i);why="Arithmetic pattern: each term adds "+st+"."}
+ else if(k==1){s=rnd(1,4);st=rnd(2,3);for(var i=0;i<6;i++)L.push(s*Math.pow(st,i));why="Geometric pattern: each term is multiplied by "+st+"."}
+ else if(rnd(0,1)){s=rnd(1,5);for(var i=0;i<6;i++)L.push((s+i)*(s+i));why="Square numbers: "+s+"², "+(s+1)+"², "+(s+2)+"² and so on."}
+ else{s=rnd(1,9);var v=s;for(var i=0;i<6;i++){L.push(v);v+=i+1}why="The gap grows by 1 each step (+1, +2, +3, +4…)."}
+ var h=rnd(1,4),ans=L[h],sh=L.slice();sh[h]="?";return mk(sh.join(",  "),ans,near(ans,3),"The missing number is "+ans+". "+why)},
+function(d){var n=3+d*2,s="";for(var i=0;i<n;i++)s+=rnd(1,9);var w=[],g=0;
+ while(w.length<3&&g++<200){var p=rnd(0,n-1),c=String(rnd(1,9)),v=s.slice(0,p)+c+s.slice(p+1);if(v!==s&&w.indexOf(v)<0)w.push(v)}
+ var m=mk("",s,w,"The sequence was "+s.split("").join(" ")+". Tip: group digits into pairs to remember them.",s);m.q=t("open");return m},
+function(d){var k=rnd(0,d==0?0:d==1?1:2),L,odd,why,ex;if(rnd(0,1))k=3;
+ function pick(p,n){return shuf(p.slice()).slice(0,n)}
+ if(k==3){var C3=[["🍎","🍌","🍇","🍊","🍓"],["🐶","🐱","🐘","🐯","🐸"],["🚗","🚌","🚲","✈️","🚢"]],gi=shuf([0,1,2]);L=pick(C3[gi[0]],3);odd=pick(C3[gi[1]],1)[0];why="Three are "+["fruits","animals","vehicles"][gi[0]]+"; "+odd+" is "+["a fruit","an animal","a vehicle"][gi[1]]+"."}
+ else if(k==0){var ev=rnd(0,1),e=[2,4,6,8,10,12,14,16,18,20,22,24],o=[1,3,5,7,9,11,13,15,17,19,21,23];L=pick(ev?e:o,3);odd=pick(ev?o:e,1)[0];why=ev?"Three numbers are even; "+odd+" is odd.":"Three numbers are odd; "+odd+" is even."}
+ else if(k==1){var m=rnd(3,9),mu=[];for(var i=2;i<=12;i++)mu.push(m*i);L=pick(mu,3);do{odd=rnd(10,m*12)}while(odd%m==0);why="Three numbers are multiples of "+m+"; "+odd+" is not."}
+ else{var pr=[11,13,17,19,23,29,31,37],co=[21,27,33,35,39,49,51,57];L=pick(pr,3);odd=pick(co,1)[0];why="Three numbers are prime; "+odd+" has other factors, so it is not prime."}
+ return mk(t("oddQ"),odd,L,why)},
+function(d){var n=3+d,N=shuf(["Ana","Ben","Chen","Dev","Eli"]).slice(0,n),st=[],tall=rnd(0,1);
+ for(var i=0;i<n-1;i++)st.push(N[i]+" is taller than "+N[i+1]+".");if(d>0)shuf(st);
+ var ans=tall?N[0]:N[n-1],wr=N.filter(function(x){return x!==ans});
+ return mk(st.join(" ")+" Who is the "+(tall?"tallest":"shortest")+"?",ans,wr,"Order from tallest to shortest: "+N.join(" > ")+". So "+ans+" is the "+(tall?"tallest":"shortest")+".")}
+,
+function(d){var pool=[["lamp","book","tree","milk","rain","bird","door","moon","fish","star","cake","ship"],["table","chair","river","plant","bread","cloud","garden","pencil","window","flower","bridge","market"],["kitchen","mountain","journey","library","picture","weather","holiday","teacher","chicken","blanket"]][d];
+ var w=pool[rnd(0,pool.length-1)],s,g=0;do{s=shuf(w.split(""));g++}while(s.join("")===w&&g<20);
+ var key=function(x){return x.split("").sort().join("")},ok=pool.filter(function(x){return key(x)!==key(w)}),sl=ok.filter(function(x){return x.length===w.length});
+ var wr=shuf(sl).concat(shuf(ok.filter(function(x){return x.length!==w.length}))).slice(0,3),L=s.join(" ").toUpperCase();
+ return mk("Unscramble: "+L,w,wr,"The letters "+L+" spell “"+w+"”. The other options use different letters.")},
+function(d){var P=["🔺","🟦","⭕","⭐","🟩","🔶"],L=2+d,u=shuf(P.slice()).slice(0,L),sq=[],n=L*3-1;
+ for(var i=0;i<n;i++)sq.push(u[i%L]);var ans=u[n%L],wr=shuf(P.filter(function(x){return x!==ans})).slice(0,3);
+ return mk(sq.join(" ")+" ?",ans,wr,"The group "+u.join(" ")+" repeats, so "+ans+" comes next.")},
+function(d){var A=[["hot","cold"],["up","down"],["open","close"],["early","late"],["full","empty"],["strong","weak"],["fast","slow"],["happy","sad"],["day","night"],["rich","poor"],["big","small"],["in","out"]],
+ Y=[["dog","puppy"],["cat","kitten"],["cow","calf"],["horse","foal"],["sheep","lamb"],["duck","duckling"],["hen","chick"],["goat","kid"]],
+ U=[["pen","write"],["knife","cut"],["paintbrush","paint"],["key","open"],["spoon","eat"],["needle","sew"],["broom","sweep"],["oven","bake"]],
+ k=d==0?0:d==1?1:rnd(0,2),B=[A,Y,U][k],R2=["opposites","an animal and its young","a tool and what it does"][k],p=shuf(B.slice()),a=p[0],b=p[1],ans=b[1];
+ var wr=shuf(B.map(function(x){return x[1]}).filter(function(x){return x!==ans&&x!==a[1]})).slice(0,3);
+ return mk(a[0]+" is to "+a[1]+" as "+b[0]+" is to ?",ans,wr,a[0]+" and "+a[1]+" are linked as "+R2+", so "+b[0]+" goes with "+ans+".")}
+];
+var ICON=["➕","🔢","🧠","🔍","🧩","🔤","🔷","🔗"];
+/* ===== Days, streaks, daily puzzle ===== */
+/* ===== Feedback effects: sound, haptics, confetti, count-up. All optional and calm. ===== */
+var AC=null;
+function still(){return S.rm||(typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
+function ctx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tn(f,at,d,ty,v,to){var c=ctx();if(!c)return;var o=c.createOscillator(),g=c.createGain(),b=c.currentTime+at;o.type=ty||"sine";o.frequency.setValueAtTime(f,b);if(to)o.frequency.exponentialRampToValueAtTime(to,b+d);
+ g.gain.setValueAtTime(.0001,b);g.gain.exponentialRampToValueAtTime(v||.05,b+.015);g.gain.exponentialRampToValueAtTime(.0001,b+d);o.connect(g);g.connect(c.destination);o.start(b);o.stop(b+d+.02)}
+/* Sound design: soft synthesized tones, no files. Correct answers climb a major scale as the combo grows. Wrong answers are a gentle low note, never a buzzer. */
+var SC=[0,2,4,5,7,9,11,12];
+function sfx(n,c){if(!S.snd)return;c=c||0;
+ if(n==="tap")tn(880,0,.05,"triangle",.025);
+ else if(n==="ok"){var f=523.25*Math.pow(2,SC[Math.min(c,7)]/12);tn(f,0,.18,"triangle",.05);tn(f*2,.07,.22,"sine",.035);tn(f*3,.07,.14,"sine",.012)}
+ else if(n==="bad")tn(220,0,.28,"sine",.045,150);
+ else if(n==="go")tn(330,0,.25,"triangle",.03,660);
+ else if(n==="win")[523,659,784,1047,1319].forEach(function(f,i){tn(f,i*.09,.3,"triangle",.045);tn(f*2,i*.09,.2,"sine",.015)});
+ else if(n==="lvl")[392,523,659,784,1047,1319,1568].forEach(function(f,i){tn(f,i*.1,.4,"triangle",.045)});
+ else if(n==="done"){tn(523,0,.2,"triangle",.04);tn(659,.1,.3,"triangle",.04)}}
+/* Optional calm background music (off by default): slow random pentatonic pads while a game is running. */
+var MT=null,PS=[220,261.6,293.7,329.6,392,440];
+function pad(c,g,f){var o=c.createOscillator(),e=c.createGain(),b=c.currentTime;o.type="sine";o.frequency.value=f;e.gain.setValueAtTime(.0001,b);e.gain.exponentialRampToValueAtTime(.6,b+1);e.gain.exponentialRampToValueAtTime(.0001,b+4);o.connect(e);e.connect(g);o.start(b);o.stop(b+4.2)}
+function mStart(){if(MT)return;var c=ctx();if(!c)return;var g=c.createGain();g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.03,c.currentTime+2);g.connect(c.destination);
+ MT={g:g,iv:setInterval(function(){pad(c,g,PS[Math.floor(Math.random()*PS.length)])},2600)};pad(c,g,PS[0])}
+function mStop(){if(!MT)return;var m=MT;MT=null;clearInterval(m.iv);try{m.g.gain.setTargetAtTime(.0001,AC.currentTime,.3);setTimeout(function(){m.g.disconnect()},1500)}catch(e){}}
+function musicSync(){if(S.mus&&G&&G.phase==="q")mStart();else mStop()}
+function fxok(){if(still())return;document.body.classList.add("okfx");setTimeout(function(){document.body.classList.remove("okfx")},700);
+ try{var b=document.querySelector(".opt.ok");if(b){var r=b.getBoundingClientRect(),e=document.createElement("span");e.className="fl";e.textContent="+5";e.style.left=(r.right-56)+"px";e.style.top=(r.top+8)+"px";document.body.appendChild(e);setTimeout(function(){e.remove()},1000)}}catch(x){}}
+function hap(p){if(S.hap&&typeof navigator!=="undefined"&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
+function burst(n){n=n||28;if(still())return;var c=document.createElement("div"),col=["#4F7CFF","#20D9D2","#9B72FF","#FFBE55","#35D39A"];c.className="conf";c.setAttribute("aria-hidden","true");
+ for(var i=0;i<n;i++){var e=document.createElement("i");e.style.cssText="left:"+Math.random()*100+"%;background:"+col[i%5]+";animation-delay:"+Math.random()*.3+"s;--x:"+(Math.random()*120-60)+"px";c.appendChild(e)}
+ document.body.appendChild(c);setTimeout(function(){c.remove()},2200)}
+function countUp(){if(still())return;document.querySelectorAll("[data-count]").forEach(function(e){var to=+e.dataset.count,z=performance.now();(function f(n){var p=Math.min(1,(n-z)/700);e.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(z)})}
+function praise(){var a=t("praise");return a[(G.i+G.right)%a.length]}
+var RW={3:20,7:50,14:100,30:200};
+/* ===== Rankings: real shared data only (db capability). Players who join are ranked by XP. ===== */
+var STATES=["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"];
+var LBDB=null,LBUID=null,LBROWS=[],LBST="idle",LBSC="g";
+function lbInit(){if(LBST!=="idle")return;LBST="loading";
+ setTimeout(function(){if(LBST==="loading"){LBST="off";lbDraw()}},10000);
+ try{if(typeof claude==="undefined"||!claude.use){LBST="off";return}
+  Promise.all([claude.use("db"),claude.use("user")]).then(function(a){var u=a[1];LBDB=a[0];if(!LBDB||!u){LBST="off";return lbDraw()}
+   return u.id().then(function(id){if(!id){LBST="off";return lbDraw()}LBUID=id;
+    LBDB.collection("board").orderBy("xp","desc").limit(500).onSnapshot(function(sn){LBROWS=sn.docs.map(function(x){return x.data()});LBST="on";lbDraw()},function(){LBST="off";lbDraw()});
+    if(S.lb.on)lbPush()})}).catch(function(){LBST="off";lbDraw()})}catch(e){LBST="off"}}
+function lbDraw(){var e=document.getElementById("lbbox");if(e&&!G&&S.tab==="challenges")e.innerHTML=lbHTML()}
+function lbPush(){if(!S.lb.on||!LBDB||!LBUID)return;
+ LBDB.doc("board/"+LBUID).set({u:LBUID,n:S.name,c:S.lb.c,r:S.lb.c==="IN"?S.lb.r:"",xp:S.xp,lv:lvOf(S.xp)}).catch(function(){toast(t("lbErr"))})}
+function lbCard(){lbInit();return '<h2>'+esc(t("lbT"))+'</h2><div class="card" id="lbbox">'+lbHTML()+'</div>'}
+function lbHTML(){var L=S.lb;
+ if(LBST==="idle"||LBST==="loading")return '<p class="sub">'+esc(t("lbLoad"))+'</p>';
+ if(LBST==="off")return '<p class="sub">'+esc(t("lbOff"))+'</p>';
+ var all=LBROWS.filter(function(r){return r.u!==LBUID}),me=S.xp;
+ function rk(f){return 1+all.filter(function(r){return r.xp>me&&f(r)}).length}
+ function tot(f){return all.filter(f).length+1}
+ var fg=function(){return true},fi=function(r){return r.c==="IN"},fr=function(r){return L.r!==""&&r.c===L.c&&r.r===L.r};
+ var h='<p class="small" style="margin-bottom:10px">'+esc(t("lbPriv"))+'</p>';
+ if(L.on)h+='<div class="grid">'+stat(t("lbG"),'#'+rk(fg)+' '+t("of")+' '+tot(fg))+stat(t("lbI"),L.c==="IN"?'#'+rk(fi)+' '+t("of")+' '+tot(fi):'–')+stat(t("lbR"),(L.c==="IN"&&L.r)?'#'+rk(fr)+' '+t("of")+' '+tot(fr):'–')+'</div>';
+ h+='<button class="btn'+(L.on?' ghost':'')+'" style="margin-top:12px" data-act="lbjoin">'+esc(L.on?t("lbLeave"):t("lbJoin"))+'</button>';
+ if(L.on){h+='<label class="small" for="lc" style="display:block;margin-top:12px">'+esc(t("cty"))+'</label><select id="lc"><option value="IN"'+(L.c==="IN"?' selected':'')+'>'+esc(t("india"))+'</option><option value="XX"'+(L.c!=="IN"?' selected':'')+'>'+esc(t("other"))+'</option></select>';
+  if(L.c==="IN")h+='<label class="small" for="lr" style="display:block;margin-top:12px">'+esc(t("reg"))+'</label><select id="lr"><option value="">–</option>'+STATES.map(function(x){return '<option'+(L.r===x?' selected':'')+'>'+esc(x)+'</option>'}).join("")+'</select>'}
+ var f=LBSC==="i"?fi:LBSC==="r"?fr:fg,rows=LBROWS.filter(f).slice(0,10);
+ h+='<div class="seg" style="margin:14px 0 8px">'+[["g","lbG"],["i","lbI"],["r","lbR"]].map(function(x){return '<button data-scope="'+x[0]+'" aria-pressed="'+(LBSC===x[0])+'">'+esc(t(x[1]))+'</button>'}).join("")+'</div>';
+ h+=rows.length?rows.map(function(r,i){return '<div class="row sp" style="padding:6px 0"><span>'+(i+1)+'. '+esc(r.n||"Player")+(r.u===LBUID?' ('+esc(t("you"))+')':'')+'</span><b>'+(+r.xp||0)+' '+t("xp")+'</b></div>'}).join(""):'<p class="small">'+esc(t("lbNone"))+'</p>';
+ return h}
+function dayNo(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+function curStreak(){var k=S.sk;return(k.last<0||dayNo()-k.last>2)?0:k.n}
+/* A missed day is forgiven once: gap of 2 days keeps the streak. Longer gap restarts quietly. */
+function streak(){var k=S.sk,n=dayNo(),g=n-k.last;if(k.last===n)return 0;k.n=(k.last<0||g>2)?1:k.n+1;k.last=n;k.best=Math.max(k.best,k.n);
+ if(RW[k.n]&&k.claimed.indexOf(k.n)<0){k.claimed.push(k.n);return RW[k.n]}return 0}
+/* Daily pattern: game rotates every day, difficulty follows a weekly wave. Same puzzle for everyone on the same date. */
+function dInfo(){var n=dayNo();return{g:n%GEN.length,d:[0,1,0,1,2,1,2][n%7],seed:n*97+13}}
+function dailyCard(){var o=dInfo(),n=dayNo(),done=S.daily.dn===n&&S.daily.done,used=S.daily.dn===n&&!S.daily.done;
+ return '<div class="hero" style="margin-top:12px"><span class="chip">'+esc(t("est"))+' · +25 '+t("xp")+'</span><h3 style="font-size:20px;margin:10px 0 2px">'+esc(t("today"))+'</h3><p class="sub">'+esc(t("g")[o.g])+' · '+esc(t("diff")[o.d])+'</p>'
+ +(done?'<p style="margin-top:12px;font-weight:600">'+S.daily.right+'/5 · '+esc(t("dailyDone"))+'</p>':used?'<p style="margin-top:12px">'+esc(t("used"))+'</p>':'<button class="btn light" style="margin-top:14px" data-daily="1">'+esc(t("start"))+'</button>')+'</div>'}
+function streakCard(){var n=curStreak(),nx=[3,7,14,30].filter(function(m){return m>n})[0];
+ return '<div class="card row" style="margin-top:12px"><span class="ico'+(n?' flame':'')+'" aria-hidden="true">🔥</span><div><b>'+n+' '+esc(t("strk"))+'</b><p class="small">'+(nx?esc(t("nextRw"))+': '+nx+' '+esc(t("strk"))+' · +'+RW[nx]+' '+t("xp")+'. ':'')+esc(t("rest"))+'</p></div></div>'}
+function recLine(){var p=S.best[G.id+"_"+G.d];return esc(t("rec"))+': '+esc(t("diff")[G.rec])+(p!==undefined?' · '+esc(t("pbIs"))+' '+p+'/5':'')}
+function introFixed(top){var r=G.rival;return top+'<h1 style="margin-top:16px">'+esc(t("g")[G.id])+'</h1><p class="sub" style="margin:6px 0 4px">'+esc(G.daily?t("dailyT")+' · '+t("diff")[G.d]:t("friendC")+': '+r.s+'/5 · '+r.t+'s')+'</p><p class="sub">'+esc(t("ins")[G.id])+'</p><button class="btn" style="margin-top:18px" data-act="begin">'+esc(t("start"))+'</button>'}
+function codeStr(){return 'MS-'+G.id+'-'+G.d+'-'+G.seed+'-'+G.right+'-'+Math.round(G.ms/1000)}
+function adCard(){if(!AD.url||!S.ads||!/^https:\/\//.test(AD.url))return"";
+ return '<div class="card" style="margin-top:16px"><span class="chip" style="background:var(--card2);color:var(--text2)">'+esc(t("adLbl"))+'</span><h3 style="margin-top:8px">'+esc(t("adTitle"))+'</h3><p class="small" style="margin:4px 0 12px">'+esc(t("adSub"))+'</p><a class="btn ghost" href="'+esc(AD.url)+'" target="_blank" rel="noopener noreferrer sponsored">'+esc(t("adBtn"))+'</a></div>'}
+function fb(x){return '<div class="fb" style="margin-top:12px">'+esc(x)+'</div>'}
+function endExtras(){var h='';
+ if(G.newBest)h+=fb(t("newBest")+' '+G.right+'/5 ('+G.pb+'/5)');
+ if(G.note)h+=fb(t(G.note)+' '+t("diff")[S.ad[G.id].lv]+'.');
+ if(G.res)h+=fb((G.res==="win"?t("winT"):G.res==="loss"?t("lossT"):t("tieT"))+' ('+G.right+'/5 · '+Math.round(G.ms/1000)+'s vs '+G.rival.s+'/5 · '+G.rival.t+'s)');
+ if(G.daily)h+=fb(t("dailyDone"));
+ h+=fb('🔥 '+curStreak()+' '+t("strk")+(G.sk?' · +'+G.sk+' '+t("xp"):''));
+ h+='<label class="small" for="cc" style="display:block;margin-top:12px">'+esc(t("codeIs"))+'</label><input id="cc" readonly value="'+codeStr()+'"><button class="btn ghost" style="margin-top:10px" data-act="share">'+esc(t("share"))+'</button>';return h}
+
+/* ===== 5. GAME ENGINE ===== */
+var G=null;
+function openGame(i,pre){var a=S.ad[i],r=a?a.lv:0;G={id:i,d:r,rec:r,phase:"intro"};if(pre)Object.assign(G,pre);render()}
+function begin(){if(G.daily){if(S.daily.dn===dayNo())return;S.daily={dn:dayNo(),done:false,right:0};save()}
+ G.i=0;G.right=0;G.ms=0;G.combo=0;sfx("go");if(!G.seed)G.seed=Math.floor(Math.random()*90000)+10000;nextQ()}
+function nextQ(){R=mul(G.seed*31+G.i*7919);G.q=GEN[G.id](G.d);R=Math.random;G.phase="q";G.pick=-1;var tk=G.i;
+ if(G.q.show){G.look=true;setTimeout(function(){if(G&&G.i===tk&&G.phase==="q"){G.look=false;G.t0=Date.now();render()}},1200+G.q.show.length*450)}
+ else G.t0=Date.now();render()}
+function answer(k){if(G.pick>=0||G.look)return;G.pick=k;G.ms+=Date.now()-G.t0;
+ var ok=k===G.q.a;if(ok){G.right++;G.combo=(G.combo||0)+1;sfx("ok",G.combo-1);hap(G.combo>=3?[10,30,10]:15)}else{G.combo=0;sfx("bad");hap(10)}
+ render();if(ok){fxok();if(G.combo===3||G.combo===5)burst(16)}}
+function advance(){G.i++;if(G.i>=5)endGame();else nextQ()}
+function endGame(){var b=lvOf(S.xp);G.gain=G.right*5+(G.right==5?10:0);
+ if(G.daily){G.gain+=25;S.daily={dn:dayNo(),done:true,right:G.right}}
+ var key=G.id+"_"+G.d,pb=S.best[key]||0;G.pb=pb;G.newBest=pb>0&&G.right>pb;S.best[key]=Math.max(pb,G.right);
+ S.played++;S.answered+=5;S.correct+=G.right;S.ms+=G.ms;G.note="";
+ /* Adaptive: win = 4+ correct, loss = 2 or fewer. 3 wins in a row = one step harder. 3 losses in a row = one step easier. */
+ if(!G.daily&&!G.rival){var a=S.ad[G.id]||(S.ad[G.id]={lv:0,w:0,l:0});
+  if(G.d===a.lv){if(G.right>=4){a.w++;a.l=0}else if(G.right<=2){a.l++;a.w=0}else{a.w=0;a.l=0}
+   if(a.w>=3&&a.lv<2){a.lv++;a.w=0;G.note="up"}else if(a.l>=3&&a.lv>0){a.lv--;a.l=0;G.note="down"}}}
+ if(G.rival){var r=G.rival,sc=Math.round(G.ms/1000);G.res=(G.right>r.s||(G.right===r.s&&sc<r.t))?"win":(G.right===r.s&&sc===r.t)?"tie":"loss";if(G.res==="win")S.vs.w++;if(G.res==="loss")S.vs.l++}
+ G.sk=streak();G.gain+=G.sk;S.xp+=G.gain;save();lbPush();G.phase="end";G.lvUp=lvOf(S.xp)>b;if(G.lvUp)toast(t("lvl")+" "+lvOf(S.xp)+" · "+tname(lvOf(S.xp)));render();
+ if(G.right==5||G.newBest||G.lvUp||G.daily){burst();sfx(G.lvUp?"lvl":"win");hap([20,40,20])}else sfx("done")}
+
+function gameView(){
+ var top='<button class="btn ghost" style="width:auto" data-act="quit">← '+esc(t("back"))+'</button>';
+ if(G.phase==="intro"&&(G.daily||G.rival))return introFixed(top);
+ if(G.phase==="intro")return top+'<h1 style="margin-top:16px">'+esc(t("g")[G.id])+'</h1><p class="sub" style="margin:6px 0 16px">'+esc(t("ins")[G.id])+'</p><p class="small" style="margin-bottom:8px">'+recLine()+'</p><div class="seg">'
+  +t("diff").map(function(n,i){return '<button data-d="'+i+'" aria-pressed="'+(G.d===i)+'">'+esc(n)+'</button>'}).join("")+'</div><button class="btn" style="margin-top:18px" data-act="begin">'+esc(t("start"))+'</button>';
+ if(G.phase==="end"){var avg=(G.ms/5/1000).toFixed(1);
+  return top+'<div class="hero" style="margin-top:16px;text-align:center"><p class="sub">'+esc(t("score"))+'</p><h1 style="font-size:44px"><span data-count="'+G.right+'">'+G.right+'</span> / 5</h1><span class="chip">+<span data-count="'+G.gain+'">'+G.gain+'</span> '+t("xp")+'</span></div>'
+  +'<div class="grid" style="margin-top:12px">'+stat(t("correctN"),G.right)+stat(t("wrongN"),5-G.right)+stat(t("avgT"),avg+"s")+stat(t("lvl"),lvOf(S.xp))+'</div>'
+  +endExtras()+'<button class="btn" style="margin-top:16px" data-act="again">'+esc(t("replay"))+'</button>';}
+ var q=G.q,h=top+'<div class="row sp" style="margin-top:14px"><span class="small">'+esc(t("qn"))+' '+(G.i+1)+' / 5</span><span class="small'+(G.pick>=0&&G.pick===G.q.a?' bump':'')+'">'+esc(t("score"))+': '+G.right+(G.combo>=2?' · 🔥 '+G.combo+' '+esc(t("inRow")):'')+'</span></div><div class="bar" style="margin-top:6px"><i style="--f:'+(G.pick>=0?G.i*20:Math.max(0,G.i-1)*20)+'%;width:'+(G.i*20)+'%"></i></div>';
+ if(G.look)return h+'<div class="q" aria-live="polite"><p class="sub">'+esc(t("watch"))+'</p><p style="font-size:44px;letter-spacing:.12em;margin-top:12px">'+q.show+'</p></div><div class="bar" aria-hidden="true"><i class="cd" style="animation-duration:'+(1200+q.show.length*450)+'ms"></i></div>';
+ h+='<p class="q'+(G.pick<0?' in':'')+'">'+esc(q.q)+'</p>';
+ q.o.forEach(function(o,i){var c="",m="";if(G.pick>=0){if(i===q.a){c=" ok";m="✓"}else if(i===G.pick){c=" bad";m="✗"}}
+  h+='<button class="opt'+c+(G.pick<0?' in':'')+'" style="--i:'+i+'" data-a="'+i+'"'+(G.pick>=0?' disabled':'')+'><span>'+esc(o)+'</span><span aria-hidden="true">'+m+'</span></button>'});
+ if(G.pick>=0)h+='<div class="fb in" role="status"><b>'+esc(G.pick===q.a?praise():t("try"))+'</b> '+esc(q.why)+'</div><button class="btn" style="margin-top:12px" data-act="adv">'+esc(G.i>=4?t("finish"):t("next"))+'</button>';
+ return h}
+
+/* ===== 6. SCREENS ===== */
+function stat(l,v){return '<div class="card stat"><b'+(typeof v==="number"?' data-count="'+v+'"':'')+'>'+v+'</b><span class="small">'+esc(l)+'</span></div>'}
+function gbtn(i){return '<button class="card game row" data-g="'+i+'"><span class="ico" aria-hidden="true">'+ICON[i]+'</span><span><h3>'+esc(t("g")[i])+'</h3><span class="small">'+esc(t("gc")[i])+'</span></span></button>'}
+function xpbar(){var n=lvOf(S.xp),a=need(n),b=need(n+1),p=Math.round((S.xp-a)/(b-a)*100);
+ return '<div class="card"><div class="row">'+badge(n)+'<div style="flex:1"><div class="row sp"><b>'+esc(t("lvl"))+' '+n+' · '+esc(tname(n))+'</b><span class="small">'+S.xp+' '+t("xp")+'</span></div><div class="bar" style="margin-top:6px" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+p+'%"></i></div><span class="small">'+(b-S.xp)+' '+t("xp")+' '+esc(t("toLvl"))+'</span></div></div></div>'}
+var SCR={
+home:function(){return '<div class="row sp"><div><p class="sub">'+esc(t("tag"))+'</p><h1>MindSprint</h1></div></div><p style="margin:14px 0 12px;font-size:18px;font-weight:600">'+esc(t("hi"))+'</p>'+xpbar()
+ +dailyCard()+streakCard()
+ +'<h2>'+esc(t("pick"))+'</h2><div style="display:grid;gap:10px">'+[2,3].map(gbtn).join("")+'</div>'+adCard()},
+games:function(){return '<h1>'+esc(t("games"))+'</h1><div style="display:grid;gap:10px;margin-top:14px">'+GEN.map(function(x,i){return gbtn(i)}).join("")+'</div>'},
+progress:function(){var acc=S.answered?Math.round(S.correct/S.answered*100)+"%":"–",avg=S.answered?(S.ms/S.answered/1000).toFixed(1)+"s":"–";
+ var h='<h1>'+esc(t("progress"))+'</h1>'+'<div style="margin-top:14px">'+xpbar()+'</div><div class="grid" style="margin-top:12px">'+stat(t("played"),S.played)+stat(t("answered"),S.answered)+stat(t("acc"),acc)+stat(t("time"),avg)+'</div>';
+ if(!S.played)h+='<div class="card empty" style="margin-top:12px">'+esc(t("none"))+'</div>';
+ else{h+='<h2>'+esc(t("best"))+'</h2><div class="card">';for(var g=0;g<GEN.length;g++)for(var d=0;d<3;d++){var v=S.best[g+"_"+d];if(v!==undefined)h+='<div class="row sp" style="padding:4px 0"><span>'+esc(t("g")[g])+' · '+esc(t("diff")[d])+'</span><b>'+v+'/5</b></div>'}h+='</div>'}
+ var n=lvOf(S.xp);h+='<h2>'+esc(t("path"))+'</h2><div style="display:grid;gap:8px">';
+ for(var i=n;i<n+5;i++)h+='<div class="card row">'+badge(i)+'<div style="flex:1"><b>'+esc(t("lvl"))+' '+i+' · '+esc(tname(i))+'</b></div><span class="small">'+need(i)+' '+t("xp")+'</span></div>';
+ return h+'</div>'+adCard()},
+challenges:function(){return '<h1>'+esc(t("challenges"))+'</h1>'+dailyCard()+streakCard()
+ +'<h2>'+esc(t("rewards"))+'</h2><div class="card">'+[3,7,14,30].map(function(m){return '<div class="row sp" style="padding:4px 0"><span>'+(S.sk.claimed.indexOf(m)>=0?'✓ ':'')+m+' '+esc(t("strk"))+'</span><b>+'+RW[m]+' '+t("xp")+'</b></div>'}).join("")+'</div>'
+ +'<h2><label for="cd">'+esc(t("codeL"))+'</label></h2><div class="card"><input id="cd" placeholder="MS-0-1-48213-4-30" autocapitalize="characters"><button class="btn" style="margin-top:10px" data-act="code">'+esc(t("play"))+'</button><p class="small" style="margin-top:10px">'+esc(t("record"))+': '+S.vs.w+'–'+S.vs.l+'</p><p class="small">'+esc(t("fnote"))+'</p></div>'+lbCard()},
+profile:function(){return '<h1>'+esc(t("profile"))+'</h1><div class="card" style="margin-top:14px"><label for="nm" class="small">'+esc(t("name"))+'</label><input id="nm" maxlength="20" value="'+esc(S.name)+'" style="margin-top:6px"></div>'
+ +'<h2>'+esc(t("theme"))+'</h2><div class="seg"><button data-theme="dark" aria-pressed="'+(S.theme==="dark")+'">'+esc(t("dark"))+'</button><button data-theme="light" aria-pressed="'+(S.theme==="light")+'">'+esc(t("light"))+'</button></div>'
+ +'<h2><label for="lg">'+esc(t("lang"))+'</label></h2><select id="lg">'+LANGS.map(function(l){return '<option value="'+l[0]+'"'+(S.lang===l[0]?' selected':'')+'>'+esc(l[1])+'</option>'}).join("")+'</select>'
+ +'<h2>'+esc(t("fx"))+'</h2><div class="seg">'+[["snd","sound"],["mus","music"],["hap","haptics"],["rm","calm"]].concat(AD.url?[["ads","adsT"]]:[]).map(function(x){return '<button data-tog="'+x[0]+'" aria-pressed="'+!!S[x[0]]+'">'+esc(t(x[1]))+'</button>'}).join("")+'</div>'
+ +'<p class="small" style="margin:20px 0 10px">'+esc(t("priv"))+(AD.url?' '+esc(t("adPriv")):'')+'</p><button class="btn ghost" id="rst">'+esc(t("reset"))+'</button>'}
+};
+var TABS=[["home","🏠"],["games","🎮"],["progress","📈"],["challenges","🏆"],["profile","👤"]];
+
+/* ===== 7. RENDER + EVENTS ===== */
+var armed=false,RK="";
+function render(){
+ var rtl=(S.lang==="ur"||S.lang==="ks");document.documentElement.lang=S.lang;document.documentElement.dir=rtl?"rtl":"ltr";
+ document.documentElement.setAttribute("data-theme",S.theme);document.body.classList.toggle("rm",!!S.rm);document.getElementById("tag").textContent=t("tag");
+ var v=document.getElementById("view"),key=G?"g"+G.id+"|"+G.phase+"|"+G.i+"|"+!!G.look:S.tab;v.className=key!==RK?"ent":"";RK=key;v.innerHTML=G?gameView():SCR[S.tab]();
+ document.getElementById("nav").innerHTML=TABS.map(function(x){return '<button data-tab="'+x[0]+'"'+(!G&&S.tab===x[0]?' aria-current="page"':'')+'><span class="e" aria-hidden="true">'+x[1]+'</span>'+esc(t(x[0]))+'</button>'}).join("");
+ var nm=document.getElementById("nm");if(nm)nm.addEventListener("change",function(){S.name=nm.value.trim().slice(0,20)||"Player";save();toast(t("saved"))});
+ var lg=document.getElementById("lg");if(lg)lg.addEventListener("change",function(){S.lang=lg.value;save();render()});
+ countUp();musicSync();
+}
+document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;var d=b.dataset;if(d.a===undefined&&d.act!=="begin")sfx("tap");
+ if(d.tab){G=null;S.tab=d.tab;save();armed=false;return render()}
+ if(d.g!==undefined)return openGame(+d.g);
+ if(d.d!==undefined){G.d=+d.d;return render()}
+ if(d.a!==undefined)return answer(+d.a);
+ if(d.act==="begin")return begin();if(d.act==="adv")return advance();if(d.act==="quit"){G=null;return render()}
+ if(d.daily){var o=dInfo();return openGame(o.g,{d:o.d,daily:true,seed:o.seed})}
+ if(d.scope){LBSC=d.scope;return lbDraw()}
+ if(d.act==="lbjoin"){S.lb.on=!S.lb.on;save();if(S.lb.on)lbPush();else if(LBDB&&LBUID)LBDB.doc("board/"+LBUID).delete().catch(function(){});return lbDraw()}
+ if(d.act==="again"){G.seed=0;G.rival=null;G.daily=false;G.res="";if(G.note&&S.ad[G.id])G.d=S.ad[G.id].lv;G.rec=S.ad[G.id]?S.ad[G.id].lv:0;return begin()}
+ if(d.act==="share"){var tx='MindSprint: I scored '+G.right+'/5 on '+t("g")[G.id]+' ('+t("diff")[G.d]+') in '+Math.round(G.ms/1000)+'s. Beat me! Challenges tab, code: '+codeStr();
+  if(navigator.share)navigator.share({text:tx}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(tx).then(function(){toast(t("copied"))},function(){});return}
+ if(d.act==="code"){var m=/^MS-([0-9])-([0-2])-(\d+)-([0-5])-(\d+)$/i.exec((document.getElementById("cd").value||"").trim());if(!m||+m[1]>=GEN.length)return toast(t("bad"));
+  return openGame(+m[1],{d:+m[2],seed:+m[3],rival:{s:+m[4],t:+m[5]},code:true})}
+ if(d.tog){S[d.tog]=!S[d.tog];save();if(d.tog==="snd"&&S.snd)sfx("ok",0);return render()}
+ if(d.theme){S.theme=d.theme;save();return render()}
+ if(b.id==="rst"){if(!armed){armed=true;return toast(t("confirm"))}S=Object.assign({},D,{lang:S.lang,theme:S.theme});save();armed=false;toast(t("resetDone"));render()}
+});
+document.addEventListener("change",function(e){var el=e.target;
+ if(el.id==="lc"){S.lb.c=el.value;if(el.value!=="IN")S.lb.r="";save();lbPush();lbDraw()}
+ if(el.id==="lr"){S.lb.r=el.value;save();lbPush();lbDraw()}});
+render();setTimeout(function(){document.getElementById("splash").classList.add("off")},1000);
+</script>
+</body>
+</html>

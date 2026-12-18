@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">MindSprint</string>
+    <string name="no_browser">No browser is available to open this link.</string>
+    <string name="load_error">MindSprint could not load. Reinstall the app and try again.</string>
+</resources>

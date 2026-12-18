@@ -8,7 +8,7 @@ The uploaded MindSprint icons are used for the Android launcher and the website'
 
 ## Download
 
-Download the latest APK directly from [GitHub Releases](https://github.com/pustakduniyaofficial-cyber/mindsprint/releases/latest/download/MindSprint.apk). Android may ask you to allow installs from your browser or file manager.
+Download the latest APK: [⚡ Get MindSprint APK](https://github.com/pustakduniyaofficial-cyber/mindsprint/releases/latest/download/MindSprint.apk). Android may ask you to allow installs from your browser or file manager.
 
 ## Build
 

@@ -25,10 +25,14 @@ jobs:
           gradle-version: "8.9"
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
-      - name: Name APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk "MindSprint-${GITHUB_REF_NAME}.apk"
+      - name: Name APKs
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk "MindSprint-${GITHUB_REF_NAME}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk MindSprint.apk
       - uses: softprops/action-gh-release@v2
         with:
-          files: MindSprint-${{ github.ref_name }}.apk
+          files: |
+            MindSprint-${{ github.ref_name }}.apk
+            MindSprint.apk
           generate_release_notes: true
           fail_on_unmatched_files: true

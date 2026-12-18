@@ -1,6 +1,8 @@
 # MindSprint Android app
 
-This project packages the `index.html` MindSprint app in a lightweight Android WebView. The app runs offline; optional sponsor links open in the device browser.
+This project packages the `index.html` MindSprint app in a lightweight Android WebView. When online, the app loads the latest version from GitHub Pages; if the site is unavailable, it falls back to the HTML bundled in the APK. Optional sponsor links open in the device browser.
+
+Updates to the game HTML published on GitHub Pages appear in the Android app on its next launch. Changes to the Android wrapper itself require a new APK release.
 
 ## Download
 
